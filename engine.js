@@ -205,7 +205,7 @@ function taste(m,us){ // ملامح النقلة: هجوم، أمان، تبدي
   if(c>1&&Math.abs(PV[c]-PV[p])<2)w[2]=1;if(p<4)w[3]=(mid(t)-mid(f))*(p===1?.8:.45);return w}
 const PH_=()=>{let n=0;for(let s=0;s<120;s++)if(!(s&136)&&b[s])n+=PH[b[s]&7];return n};
 function human(ms,B,o={}){
-  load(ms);const L=legal(),us=stm,ply=ms.length,k=wkey(),H=hard(L,o.cap||400,o.quick?2:4),M=B.mem[k],form=B.form||0;let m=0,by='think';
+  load(ms,o.f);const L=legal(),us=stm,ply=o.ply??ms.length,k=wkey(),H=hard(L,o.cap||400,o.quick?2:4),M=B.mem[k],form=B.form||0;let m=0,by='think';
   if(L.length===1)m=L[0];
   if(!m&&M&&Math.random()<.92){m=L.find(x=>uci(x).trim()===M.g)||0;by='memory'}
   if(!m&&ply<14&&B.op[k]){const c=Object.entries(B.op[k]).map(([u,[s,n]])=>[u,(s+.45)/(n+1),n]).sort((x,y)=>y[1]-x[1])[0];if(c&&c[1]>.5&&Math.random()<Math.min(.85,.35+.12*c[2])){m=L.find(x=>uci(x).trim()===c[0])||0;by='habit'}}
@@ -228,6 +228,6 @@ function spar(B,lvl,me){const ms=[],mv=[];for(;;){load(ms);const e=state();if(e)
     if(stm===me){const h=human(ms,B,{quick:1});mv.push(h);ms.push(h.m)}else ms.push(best(ms,lvl,130))}}
 reset();
 return{human,spar,wkey,hard:(ms,cap,f)=>{load(ms,f);const L=legal(),h=hard(L,cap,4);return{D:h.D,why:h.why,n:h.n,good:h.good,bad:h.bad,s:h.bs,m:h.bm}},from,place,fen,study,see,risk,attKing,hits,PV,b,reset,mk,un,legal,san,uci,nm,state,chk,bare,best,load,perft,turn:()=>stm,king:()=>kg[stm>>3],info:()=>nodes}}
-Core.run=(C,t,o)=>t==='best'?{m:C.best(o.ms,o.lvl,o.cap,o.f)}:t==='human'?C.human(o.ms,o.brain):t==='hard'?C.hard(o.ms,o.cap,o.f):t==='spar'?C.spar(o.brain,o.lvl,o.me):C.study(o.ms,o.cap,o.f);
+Core.run=(C,t,o)=>t==='best'?{m:C.best(o.ms,o.lvl,o.cap,o.f)}:t==='human'?C.human(o.ms,o.brain,{f:o.f,ply:o.ply}):t==='hard'?C.hard(o.ms,o.cap,o.f):t==='spar'?C.spar(o.brain,o.lvl,o.me):C.study(o.ms,o.cap,o.f);
 if(typeof document==='undefined'&&typeof postMessage==='function'&&typeof module==='undefined'){const C=Core();onmessage=e=>{const d=e.data;postMessage({id:d.id,r:Core.run(C,d.t,d)})}}
 if(typeof module!=='undefined')module.exports=Core;
