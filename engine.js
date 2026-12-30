@@ -179,7 +179,55 @@ function risk(c){const f=fen(),o=[];if(kg[0]<0||kg[1]<0)return o;const p=f.split
 const attKing=()=>att(kg[(stm^8)>>3],stm); // اللي مش عليه الدور في كش
 const hits=(s,by)=>att(s,by);
 function perft(d){if(!d)return 1;let n=0;for(const m of gen(false))if(mk(m)){n+=perft(d-1);un()}return n}
+// ---- صعوبة الوضع: كام نقلة كويسة، وهل الصح باين ولا محتاج حساب ----
+const wkey=()=>fen().split(' ').slice(0,4).join(' ');
+function rate(L,d,old){const o=old?L.slice().sort((x,y)=>old.get(y)-old.get(x)):L,r=new Map();let top=-MATE;
+  for(const m of o){mk(m);const s=-find(d-1,-MATE,Math.min(MATE,450-top),1,true);un();if(stop)return null;r.set(m,s);if(s>top)top=s}return r}
+const topOf=r=>{let m=0,s=-1e9;for(const[k,v]of r)if(v>s){s=v;m=k}return m};
+function hard(L,cap,maxd){ // الوضع محمّل. بترجع الدرجة D من 0 لـ 100 والسبب
+  stop=false;nodes=0;kl.fill(0);hi.fill(0);dl=now()+cap;let r=null,first=0,d=1;for(;d<=maxd;d++){const q=rate(L,d,r);if(!q)break;r=q;if(d===1)first=topOf(q)}stop=false;dl=now()+4000;
+  if(!r){r=new Map(L.map(m=>{mk(m);const s=-ev();un();return[m,s]}));first=topOf(r)}
+  const bm=topOf(r),bs=r.get(bm),v=[...r.values()].sort((x,y)=>y-x),n=L.length,good=v.filter(x=>x>bs-60).length,bad=v.filter(x=>x<bs-200).length/n,gap=n>1?bs-v[1]:999,trap=bs-r.get(first),pm=sp?S[sp*7-7]:0,recap=pm&&pm>>17&1&&(bm>>7&127)===(pm>>7&127)&&gap>90;
+  let D,why;const caps=L.filter(m=>m>>17&1).length;
+  if(n===1){D=3;why='one'}else if(bs>29000&&bs>MATE-3){D=22;why='mate1'}else if(recap&&trap<60){D=12;why='recap'}
+  else if(trap>=80){D=58+Math.min(34,trap/9)+bad*8;why='trap'}
+  else if(gap>90){D=first===bm?26+bad*14:62+bad*16;why=first===bm?'clear':'only'}
+  else{D=14+44*bad+Math.min(14,caps*2.5)+(good<4?12:0)+(chk()?6:0);why=bad>.55?'danger':good>=6?'many':'choice'}
+  if(Math.abs(bs)>900&&bs<29000&&bs>-29000)D*=.6;
+  return{r,bm,bs,D:Math.max(0,Math.min(100,Math.round(D))),why,n,good,bad:Math.round(bad*100)}}
+
+// ---- اللاعب المتعلم: مابيشوفش كل حاجة. بيلاحظ نقلات، يحسب بعضها أعمق من بعض، ويميل لأسلوبه ----
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random()),cheb=(x,y)=>Math.max(Math.abs((x&7)-(y&7)),Math.abs((x>>4)-(y>>4)));
+function taste(m,us){ // ملامح النقلة: هجوم، أمان، تبديل، نص الرقعة. بتتحسب قبل النقلة
+  const f=m&127,t=m>>7&127,p=b[f]&7,c=b[t]&7,ek=kg[us?0:1],mk0=kg[us?1:0],fl=m>>17,w=[0,0,0,0],mid=x=>3.5-Math.max(Math.abs((x&7)-3.5),Math.abs((x>>4)-3.5));
+  if(p!==6)w[0]=p===1?(Math.abs((t&7)-(ek&7))<3?.5:0):(cheb(f,ek)-cheb(t,ek))/3;if(c&&cheb(t,ek)<3)w[0]+=.5;
+  if(fl&4)w[1]=1.6;else if(p===6&&PH_()>10)w[1]=-1.2;else if(p===1&&cheb(f,mk0)<2)w[1]=-.7;else if(p>1&&cheb(t,mk0)<cheb(f,mk0))w[1]=.3;
+  if(c>1&&Math.abs(PV[c]-PV[p])<2)w[2]=1;if(p<4)w[3]=(mid(t)-mid(f))*(p===1?.8:.45);return w}
+const PH_=()=>{let n=0;for(let s=0;s<120;s++)if(!(s&136)&&b[s])n+=PH[b[s]&7];return n};
+function human(ms,B,o={}){
+  load(ms);const L=legal(),us=stm,ply=ms.length,k=wkey(),H=hard(L,o.cap||400,o.quick?2:4),M=B.mem[k],form=B.form||0;let m=0,by='think';
+  if(L.length===1)m=L[0];
+  if(!m&&M&&Math.random()<.92){m=L.find(x=>uci(x).trim()===M.g)||0;by='memory'}
+  if(!m&&ply<14&&B.op[k]){const c=Object.entries(B.op[k]).map(([u,[s,n]])=>[u,(s+.45)/(n+1),n]).sort((x,y)=>y[1]-x[1])[0];if(c&&c[1]>.5&&Math.random()<Math.min(.85,.35+.12*c[2])){m=L.find(x=>uci(x).trim()===c[0])||0;by='habit'}}
+  if(!m){const hz=H.D/100,see=Math.min(.98,B.see+form),calc=Math.max(0,B.calc+form*.7),sg=(105*(1-B.focus)+6)*(.55+hz),st=B.style;const pool=[];dl=now()+(o.quick?800:2500);stop=false;
+    for(const x of L){if(M&&M.b.includes(uci(x).trim())&&Math.random()<.93)continue;
+      const w=taste(x,us),cap=x>>17&1;mk(x);const ck=chk(),loud=cap||ck||x>>14&7;if(!loud&&Math.random()>.5+.48*see){un();continue}
+      const u=Math.random(),a=see+(loud?.08:0)-hz*.14,c=calc*(1-hz*.2)+(loud?.05*calc:0);if(ck)w[0]+=.6;
+      let s=u<.45*c**5?-find(3,-MATE,MATE,1,true):u<.85*c*c?-find(2,-MATE,MATE,1,true):u<c?-find(1,-MATE,MATE,1,true):u<a?-qs(-MATE,MATE,1):-ev();
+      un();if(stop){stop=false;if(pool.length)break;s=H.r.get(x)}
+      s+=gauss()*sg+22*(w[0]*st[0]+w[1]*st[1]+w[2]*st[2]+w[3]*st[3]);pool.push([x,s])}
+    // «بص تاني قبل ما تلعب»: كل ما خبرته تزيد، بيراجع النقلة اللي عجبته ويسيبها لو طلعت غلط
+    pool.sort((x,y)=>y[1]-x[1]);for(let i=0;i<Math.min(4,pool.length);i++){m=pool[i][0];if(i+1>=pool.length||Math.random()>see**1.6*(1-hz*.15))break;mk(m);const v=-find(Math.random()<calc?2:1,-MATE,MATE,1,true);un();if(stop){stop=false;break}if(v>=pool[i+1][1]-90)break}
+    if(!m)m=H.bm}
+  const loss=Math.max(0,Math.min(H.bs,3000)-Math.max(H.r.get(m),-3000)),ft=taste(m,us);let kind='',pc=b[m&127]&7;
+  if(loss>=140&&m!==H.bm){if(H.bs>29000)kind='mate';else{mk(m);let bv=0,bp=0;for(let i=0;i<64;i++){const s=sq(i),x=b[s];if(x&&(x&8)===us&&(x&7)!==6&&hits(s,stm)){const v=see(s);if(v>bv){bv=v;bp=x&7}}}un();if(bv>1){kind='hang';pc=bp}else if(H.bm>>17&1){kind='miss';pc=b[H.bm>>7&127]&7||1}else kind=ply<16?'open':PH_()<9?'end':'calc'}}
+  return{m,by,k,u:uci(m).trim(),g:uci(H.bm).trim(),bm:H.bm,loss:Math.round(loss),kind,pc,ft,D:H.D,why:H.why,n:H.n,good:H.good,bad:H.bad,s:Math.round(H.bs)}}
+// دور كامل بسرعة للتمرين
+function spar(B,lvl,me){const ms=[],mv=[];for(;;){load(ms);const e=state();if(e)return{ms,mv,why:e,res:e==='mate'?(stm===me?0:1):.5};
+    if(ms.length>=170){const v=ev()*(stm===me?1:-1);return{ms,mv,why:'long',res:v>450?1:v<-450?0:.5}}
+    if(stm===me){const h=human(ms,B,{quick:1});mv.push(h);ms.push(h.m)}else ms.push(best(ms,lvl,130))}}
 reset();
-return{from,place,fen,study,see,risk,attKing,hits,PV,b,reset,mk,un,legal,san,uci,nm,state,chk,bare,best,load,perft,turn:()=>stm,king:()=>kg[stm>>3],info:()=>nodes}}
-if(typeof document==='undefined'&&typeof postMessage==='function'&&typeof module==='undefined'){const C=Core();onmessage=e=>{const d=e.data;postMessage({id:d.id,r:d.t==='best'?{m:C.best(d.ms,d.lvl,d.cap,d.f)}:C.study(d.ms,d.cap,d.f)})}}
+return{human,spar,wkey,hard:(ms,cap,f)=>{load(ms,f);const L=legal(),h=hard(L,cap,4);return{D:h.D,why:h.why,n:h.n,good:h.good,bad:h.bad,s:h.bs,m:h.bm}},from,place,fen,study,see,risk,attKing,hits,PV,b,reset,mk,un,legal,san,uci,nm,state,chk,bare,best,load,perft,turn:()=>stm,king:()=>kg[stm>>3],info:()=>nodes}}
+Core.run=(C,t,o)=>t==='best'?{m:C.best(o.ms,o.lvl,o.cap,o.f)}:t==='human'?C.human(o.ms,o.brain):t==='hard'?C.hard(o.ms,o.cap,o.f):t==='spar'?C.spar(o.brain,o.lvl,o.me):C.study(o.ms,o.cap,o.f);
+if(typeof document==='undefined'&&typeof postMessage==='function'&&typeof module==='undefined'){const C=Core();onmessage=e=>{const d=e.data;postMessage({id:d.id,r:Core.run(C,d.t,d)})}}
 if(typeof module!=='undefined')module.exports=Core;

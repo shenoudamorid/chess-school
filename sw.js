@@ -1,5 +1,5 @@
 // بيخلي التطبيق يشتغل من غير نت. غيّر الرقم لو عدّلت في قايمة الملفات
-const V = 'chess-school-1', FILES = ['./', 'index.html', 'style.css', 'engine.js', 'lessons.js', 'puzzles.js', 'app.js', 'manifest.webmanifest', 'font-ar.woff2', 'font-la.woff2', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const V = 'chess-school-2', FILES = ['./', 'index.html', 'style.css', 'engine.js', 'lessons.js', 'puzzles.js', 'learner.js', 'app.js', 'manifest.webmanifest', 'font-ar.woff2', 'font-la.woff2', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('chess-school-') && n !== V).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 // الأحدث من النت لو رد بسرعة، وإلا النسخة المحفوظة

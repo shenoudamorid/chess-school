@@ -22,7 +22,7 @@ const ART = {
 const INKS = { w: ['#fffdf5', '#cfc6ad', '#33291d'], b: ['#5d5853', '#23201e', '#0b0a09'] };
 $('defs').innerHTML = '<style>.l{fill:none;stroke-linecap:round}.wl .l{stroke:#8b7e66}.bl .l{stroke:#b9b1a5}.wl .k{fill:#33291d;stroke:none}.bl .k{fill:#e9e3d6;stroke:none}</style>' + ['w', 'b'].map(c => `<linearGradient id="g${c}" gradientUnits="userSpaceOnUse" x1="28" y1="10" x2="74" y2="30"><stop offset=".25" stop-color="${INKS[c][0]}"/><stop offset="1" stop-color="${INKS[c][1]}"/></linearGradient>` + Object.keys(ART).map(k => `<symbol id="${c + k}" viewBox="0 0 100 100"><ellipse cx="53" cy="91" rx="33" ry="5" fill="#000" opacity=".28"/><g class="${c}l" fill="url(#g${c})" stroke="${INKS[c][2]}" stroke-width="3" stroke-linejoin="round">${ART[k]}</g></symbol>`).join('')).join('') + '<symbol id="star" viewBox="0 0 100 100"><path d="M50 14l11 24 26 3-19 18 5 26-23-13-23 13 5-26-19-18 26-3z" fill="#f0c93e" stroke="#7a5a08" stroke-width="4" stroke-linejoin="round"/></symbol>';
 const cd = p => (p & 8 ? 'b' : 'w') + ' PNBRQK'[p & 7], pic = k => `<svg class="p" viewBox="0 0 100 100" aria-hidden="true"><use href="#${k}"/></svg>`;
-const IC = { back: 'M9 5l7 7-7 7', learn: 'M4 5q5-2 8 1v14q-3-3-8-1zM20 5q-5-2-8 1v14q3-3 8-1z', puz: 'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8M17 4v3h3', play: 'M8 21h8M9 21q3-6 0-10h6q-3 4 0 10M12 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7', ok: 'M5 13l5 5L19 7', hint: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c1 1 1 1.500 1 2.500h6c0-1 0-1.500 1-2.500A6 6 0 0 0 12 3', undo: 'M9 7L4 12l5 5M4 12h10a5 5 0 0 1 5 5v1', eye: 'M2 12q10-14 20 0-10 14-20 0M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6', more: 'M5 12h.01M12 12h.01M19 12h.01', on: 'M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11', off: 'M4 9v6h4l5 4V5L8 9zM17 10l4 4M21 10l-4 4', flip: 'M7 4v15M7 4L3 8M7 4l4 4M17 20V5M17 20l-4-4M17 20l4-4', share: 'M12 15V3M12 3L8 7M12 3l4 4M6 11H5v10h14V11h-1', prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7' };
+const IC = { back: 'M9 5l7 7-7 7', learn: 'M4 5q5-2 8 1v14q-3-3-8-1zM20 5q-5-2-8 1v14q3-3 8-1z', watch: 'M2 12q10-14 20 0-10 14-20 0M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6', puz: 'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8M17 4v3h3', play: 'M8 21h8M9 21q3-6 0-10h6q-3 4 0 10M12 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7', ok: 'M5 13l5 5L19 7', hint: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c1 1 1 1.500 1 2.500h6c0-1 0-1.500 1-2.500A6 6 0 0 0 12 3', undo: 'M9 7L4 12l5 5M4 12h10a5 5 0 0 1 5 5v1', eye: 'M2 12q10-14 20 0-10 14-20 0M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6', more: 'M5 12h.01M12 12h.01M19 12h.01', on: 'M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11', off: 'M4 9v6h4l5 4V5L8 9zM17 10l4 4M21 10l-4 4', flip: 'M7 4v15M7 4L3 8M7 4l4 4M17 20V5M17 20l-4-4M17 20l4-4', share: 'M12 15V3M12 3L8 7M12 3l4 4M6 11H5v10h14V11h-1', prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7' };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 
 // ---------- الصوت ----------
@@ -40,7 +40,7 @@ const sndOf = (m, K) => snd(K.chk() ? '+' : m >> 17 & 1 ? 'x' : 'm');
 const Eng = { w: null, id: 0, wait: new Map(), slow: null,
   ask(t, o) { const id = ++this.id; return new Promise(ok => { if (!this.w && !this.slow) try { this.w = new Worker('engine.js'); this.w.onmessage = e => { const f = this.wait.get(e.data.id); this.wait.delete(e.data.id); f && f.ok(e.data.r); }; this.w.onerror = () => { this.w = null; this.slow = Core(); for (const [k, f] of this.wait) { this.wait.delete(k); this.here(f.t, f.o).then(f.ok); } }; } catch { this.slow = Core(); }
     if (this.slow) return this.here(t, o).then(ok); this.wait.set(id, { ok, t, o }); this.w.postMessage({ id, t, ...o }); }); },
-  here(t, o) { return new Promise(ok => setTimeout(() => ok(t === 'best' ? { m: this.slow.best(o.ms, o.lvl, Math.min(o.cap || 600, 600), o.f) } : this.slow.study(o.ms, Math.min(o.cap, 300), o.f)), 30)); },
+  here(t, o) { return new Promise(ok => setTimeout(() => ok(Core.run(this.slow, t, { ...o, cap: Math.min(o.cap || 600, 600) })), 30)); },
   stop() { if (this.wait.size && this.w) { this.w.terminate(); this.w = null; } this.wait.clear(); } };
 
 // ---------- الرقعة ----------
@@ -123,11 +123,11 @@ const sanOf = (fen, m) => { K1.from(fen); return `<bdi>${K1.san(m)}</bdi>`; };
 
 // ---------- التنقل ----------
 let run = 0; // رقم الشاشة الحالية، عشان أي رد متأخر يتجاهل
-const TABS = [['learn', 'اتعلم'], ['puz', 'تمارين'], ['play', 'العب']];
+const TABS = [['learn', 'اتعلم'], ['puz', 'تمارين'], ['play', 'العب'], ['watch', 'اتفرج']];
 $('tabs').innerHTML = TABS.map(([k, n]) => `<button data-t="${k}">${ic(k)}${n}</button>`).join(''); $('back').innerHTML = ic('back');
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) home(b.dataset.t); };
-function screen(title, html, back, tools = '') { run++; Eng.stop(); clock.stop(); clearTimeout(tmr); closeSheet(); B.clean(); document.body.classList.toggle('full', !!back); $('title').textContent = title; $('back').hidden = !back; $('back').onclick = back || null; $('tools').innerHTML = tools; $('view').innerHTML = html; scrollTo(0, 0); const h = document.querySelector('.here'); if (h) h.replaceWith(B.el); for (const b of $('tabs').children) { b.className = b.dataset.t === st.tab ? 'on' : ''; b.toggleAttribute('aria-current', b.dataset.t === st.tab); } return run; }
-function home(t) { st.tab = t; keep(); ({ learn: learnHome, puz: puzHome, play: playHome })[t](); }
+function screen(title, html, back, tools = '') { run++; Eng.stop(); clock.stop(); clearTimeout(tmr); closeSheet(); B.clean(); tell('idle'); document.body.classList.toggle('full', !!back); $('title').textContent = title; $('back').hidden = !back; $('back').onclick = back || null; $('tools').innerHTML = tools; $('view').innerHTML = html; scrollTo(0, 0); const h = document.querySelector('.here'); if (h) h.replaceWith(B.el); for (const b of $('tabs').children) { b.className = b.dataset.t === st.tab ? 'on' : ''; b.toggleAttribute('aria-current', b.dataset.t === st.tab); } return run; }
+function home(t) { st.tab = t; keep(); ({ learn: learnHome, puz: puzHome, play: playHome, watch: watchHome })[t](); }
 let tmr = 0; const later = (f, t) => { const r = run; clearTimeout(tmr); tmr = setTimeout(() => { if (r === run) f(); }, t); };
 function sheet(html, acts) { const s = $('sheet'); s.innerHTML = `<div role="dialog" aria-modal="true">${html}${acts.map(([n, , c], i) => `<button class="btn ${c || ''}" data-a="${i}">${n}</button>`).join('')}</div>`; s.hidden = false; s.onclick = e => { const b = e.target.closest('[data-a]'); if (b) { closeSheet(); acts[+b.dataset.a][1](); } else if (e.target === s && acts.cancel) { closeSheet(); acts.cancel(); } }; s.querySelector('button').focus({ preventScroll: true }); }
 function closeSheet() { $('sheet').hidden = true; $('sheet').innerHTML = ''; }
@@ -288,6 +288,85 @@ async function review(g) {
   $('gr').onclick = e => { const b = $('gr').getBoundingClientRect(); go(Math.round((e.clientX - b.left) / b.width * N)); };
   function attempt(i) { tryIt = true; C.load(g.ms.slice(0, i)); const best = ev[i].m, open = () => B.set({ P: C.place(), last: lastOf(g.ms[i - 1]), chk: king(C), marks: {}, arrow: null, moves: C.legal(), onMove: act }); const act = m => { C.mk(m); sndOf(m, C); B.set({ P: C.place(), last: lastOf(m), chk: king(C), moves: null }); if (m === best) { snd('ok'); return talk('أيوه، هي دي', whyGood(fens[i], best, ev[i].s), 'good'); } snd('no'); talk('مش دي', 'جرّب تاني، أو اضغط «وريني».', 'bad'); later(() => { C.un(); open(); }, 900); }; open(); talk('دورك', 'العب النقلة الأحسن من نفس الوضع.'); $('bar').innerHTML = `<button class="btn" id="bk">رجوع</button><button class="btn" id="sh">${ic('hint')} وريني</button>`; $('bar').dir = 'rtl'; on('bk', () => go(i + 1)); on('sh', () => B.set({ arrow: [mF(best), mT(best)] })); }
   go(pos); if (!bad.length) talk('دور نضيف', 'مفيش غلطات كبيرة. اتفرج على النقلات بالأسهم.', 'good');
+}
+
+// ---------- اتفرج: زيزو، اللاعب اللي بيتعلم ----------
+const ZN = 'زيزو', ZS = ['بدأ يلعب', 'مبتدئ', 'هاوي', 'لاعب نادي', 'قوي', 'خبير'], DL = ['سهل', 'متوسط', 'صعب', 'صعب جدًا'], dl = D => D < 25 ? 0 : D < 48 ? 1 : D < 70 ? 2 : 3;
+let Z = mem.get('brain', null) || Learner.fresh(), W = null; const saveZ = () => mem.set('brain', Z);
+const stage = b => { const p = Learner.power(b); return ZS[p < 25 ? 0 : p < 42 ? 1 : p < 60 ? 2 : p < 75 ? 3 : p < 88 ? 4 : 5]; };
+const cnt = (n, one, two, few) => n === 1 ? one : n === 2 ? two : n < 11 ? `${n} ${few}` : `${n} ${one}`;
+const STY = [['الهجوم', 'هجومي', 'هادي', 'هجومي', 'هادي'], ['أمان الملك', 'حريص على ملكه', 'بيغامر بملكه', 'حريص', 'مغامر'], ['التبديل', 'بيحب يبدّل القطع', 'بيتجنب التبديل', 'بيبدّل', 'بيتجنبه'], ['نص الرقعة', 'بيمسك النص', 'بيلعب من الجناب', 'النص', 'الجناب']];
+function styleText(b) { const L = b.style.map((v, i) => [Math.abs(v), v > 0 ? STY[i][1] : STY[i][2]]).filter(x => x[0] > .22).sort((x, y) => y[0] - x[0]).slice(0, 2).map(x => x[1]); return L.length ? L.join('، و') : 'لسه بيدور على أسلوبه'; }
+const LRN = { hang: p => `يبص على ${pN(p)} قبل ما يلعب، عشان ${fem(p) ? 'ماتتاكلش' : 'مايتاكلش'}`, miss: p => `ياخد باله لما يقدر ياكل ${pN(p)}`, mate: () => 'يدوّر على كش مات قبل أي نقلة تانية', open: () => 'رد أحسن في بداية الدور', end: () => 'لعب أدق لما القطع تقل', calc: () => 'يحسب رد الخصم قبل ما يلعب' };
+const ERR = { hang: p => `ساب ${pN(p)} في خطر.`, miss: p => `فاته ياكل ${pN(p)}.`, mate: () => 'كان عنده كش مات وفاته.', open: () => 'غلطة في البداية.', end: () => 'غلطة في نهاية الدور.', calc: () => 'ماحسبش رد الخصم صح.' };
+const DWHY = { one: () => 'فيه نقلة واحدة بس مسموحة.', mate1: () => 'فيه كش مات في نقلة. سهل لو خدت بالك.', recap: () => 'رد واضح: كُل القطعة اللي أكلت.', clear: () => 'نقلة واحدة أحسن من الباقي بكتير، وباينة.', only: h => `نقلة واحدة بس كويسة من ${h.n}، ومش باينة من أول نظرة.`, trap: () => 'فخ: النقلة اللي شكلها حلو بتخسر. لازم تحسب لقدام.', danger: h => `${h.bad}% من النقلات هنا بتخسر حاجة. امشي بحذر.`, choice: h => `${cnt(h.good, 'نقلة واحدة كويسة', 'نقلتين كويسين', 'نقلات كويسة')} من ${h.n}.`, many: h => `${cnt(h.good, 'نقلة كويسة', 'نقلتين كويسين', 'نقلات كويسة')} من ${h.n}، فصعب تغلط.` };
+const meter = h => { const d = h ? dl(h.D) : -1; return `<div class="df d${d}"><div class="dfb" role="img" aria-label="الصعوبة ${h ? h.D : 0} من 100">${[0, 1, 2, 3].map(i => `<i class="${i <= d ? 'f' : ''}"></i>`).join('')}</div><b>${h ? DL[d] : '…'}</b><span>${h ? DWHY[h.why](h) : 'بيقيس صعوبة الوضع'}</span></div>`; };
+function growth(b) { // جودة اللعب، متوسط كل 8 أدوار
+  const h = b.hist, k = 8; if (h.length < 12) return ''; const v = h.map((_, i) => { const s = h.slice(Math.max(0, i - k + 1), i + 1); return s.reduce((n, x) => n + x.q, 0) / s.length; }).slice(3), X0 = i => i / (v.length - 1) * 100, Y = y => 38 - y * .36;
+  return `<p class="h2">جودة نقلاته بتتغير إزاي</p><svg class="gr" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="جودة النقلات من ${Math.round(v[0])} لـ ${Math.round(v[v.length - 1])} من 100"><path d="M0 40L${v.map((y, i) => `${X0(i)} ${Y(y)}`).join('L')}L100 40z" fill="#7cc062" opacity=".35"/><path d="M${v.map((y, i) => `${X0(i)} ${Y(y)}`).join('L')}" fill="none" stroke="#7cc062" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><p class="cap2"><span>أول أدواره: ${Math.round(v[0])}%</span><span>دلوقتي: ${Math.round(v[v.length - 1])}%</span></p>`;
+}
+function watchHome(msg) {
+  const b = Z, bar = (n, v) => `<div class="sk"><span>${n}</span><span class="pb"><i style="width:${Math.round(v * 100)}%"></i></span></div>`;
+  screen('اتفرج', `<div class="setup">${typeof msg === 'string' ? `<div class="talk good" style="margin-bottom:14px;min-height:0">${msg}</div>` : ''}<div class="ziz">${pic('wN')}<div><h2>${ZN}: ${stage(b)}</h2><p>${b.n ? `لعب ${b.n} ${b.n > 2 && b.n < 11 ? 'أدوار' : 'دور'}: كسب ${b.w}، تعادل ${b.d}، خسر ${b.l}. ${styleText(b)}.` : 'لاعب بيبدأ من الصفر. اتفرج عليه أو درّبه، وهو بيتعلم من كل غلطة.'}</p></div></div>
+<div class="bar" style="margin:14px 0"><button class="btn go" id="ws">ابدأ واتفرج</button><button class="btn" id="tr">درّبه 10 أدوار</button></div>
+<button class="sw" id="wa" role="switch" aria-checked="${!!st.wauto}"><span>أدوار ورا بعض<small>يبدأ الدور الجاي لوحده لحد ما توقفه</small></span><i></i></button>
+<p class="note">منافسه: الكمبيوتر، مستوى ${LV[b.lvl]}. لما يكسبه كتير، المستوى بيزيد لوحده.</p>
+<p class="h2">مهاراته</p>${bar('بيشوف الخطر', b.see)}${bar('بيحسب لقدام', b.calc)}${bar('التركيز', b.focus)}
+<p class="h2">أسلوبه</p>${b.style.map((v, i) => `<div class="sk s3"><span>${STY[i][0]}</span><span class="dv" role="img" aria-label="${v > .05 ? STY[i][1] : v < -.05 ? STY[i][2] : 'متعادل'}"><i style="${v > 0 ? `right:50%;width:${v * 50}%` : `left:50%;width:${-v * 50}%`}"></i></span><small>${Math.abs(v) < .1 ? 'متوازن' : v > 0 ? STY[i][3] : STY[i][4]}</small></div>`).join('')}
+${growth(b)}${b.notes.length ? `<p class="h2">آخر حاجات اتعلمها</p><ul class="ln">${b.notes.slice(0, 5).map(x => `<li>${LRN[x.k](x.p)} <span>دور ${x.g}</span></li>`).join('')}</ul>` : ''}
+${b.n ? '<button class="btn" id="rz" style="width:100%;margin-top:20px">ابدأ لاعب جديد من الصفر</button>' : ''}</div>`); $('view').onclick = null;
+  on('ws', watchNew); on('tr', train); on('wa', () => { st.wauto = !st.wauto; keep(); $('wa').setAttribute('aria-checked', st.wauto); }); on('rz', () => sheet(`<h2>تمسح اللي ${ZN} اتعلمه؟</h2><p>هيبدأ من الأول بأسلوب جديد، والأدوار القديمة هتضيع.</p>`, [['لأ، سيبه', () => {}, 'go'], ['امسح وابدأ من جديد', () => { Z = Learner.fresh(); saveZ(); watchHome(); }, 'warn']]));
+}
+async function train() {
+  const N = 10, p0 = Learner.power(Z), t = [0, 0, 0]; let up = 0; const r = screen(`${ZN} بيتمرن`, `<div class="done">${pic('wN')}<h2 id="tn">دور 1 من ${N}</h2><p id="tx">بيلعب بسرعة ضد مستوى ${LV[Z.lvl]}.</p></div><div style="max-width:420px;margin:14px auto"><span class="pb" style="height:12px"><i id="tb" style="width:0"></i></span><button class="btn" id="sp" style="width:100%;margin-top:18px">وقّف التمرين</button></div>`, watchHome); let stop = false; on('sp', () => { stop = true; $('sp').disabled = true; });
+  let i = 0; for (; i < N && !stop; i++) { $('tn').textContent = `دور ${i + 1} من ${N}`; Learner.newForm(Z); const q = await Eng.ask('spar', { brain: Z, lvl: Z.lvl, me: Z.n & 1 ? 8 : 0 }); if (r !== run) return; const o = Learner.after(Z, q.res, q.mv); up += o.up; t[q.res === 1 ? 0 : q.res ? 1 : 2]++; saveZ(); $('tb').style.width = (i + 1) / N * 100 + '%'; $('tx').textContent = `كسب ${t[0]}، تعادل ${t[1]}، خسر ${t[2]}.${o.notes[0] ? ` اتعلم: ${LRN[o.notes[0].k](o.notes[0].p)}.` : ''}`; }
+  const p1 = Learner.power(Z); watchHome(`<b class="t">خلص التمرين</b>كسب ${t[0]}، تعادل ${t[1]}، خسر ${t[2]} من ${i}. قوته ${p1 > p0 ? `زادت من ${p0} لـ ${p1}` : `ثابتة على ${p1}`} من 100.${up > 0 ? ` واتنقل يلعب ضد مستوى ${LV[Z.lvl]}.` : ''}`);
+}
+// زرار الإضافة: الصفحة بتقول حالتها، والإضافة بتبعت شغّل أو وقّف
+const tell = (s, n = '') => { const d = document.documentElement.dataset; d.learner = s; d.learnerNote = n; };
+document.addEventListener('learner-cmd', () => { const c = document.documentElement.dataset.learnerCmd; if (c === 'start') { if (W && !W.over) { W.pause = false; watch(); } else watchNew(); } else if (W && !W.over && !W.pause && $('ps')) $('ps').click(); });
+const SP = [['سرعة عادية', 1], ['أسرع', .35], ['أقصى سرعة', .02]];
+function watchNew() { Learner.newForm(Z); W = { me: Z.n & 1 ? 8 : 0, lvl: Z.lvl, ms: [], hd: [], mv: [], over: null, pause: false }; watch(); }
+function watch() {
+  const r = screen(`${ZN} ضد الكمبيوتر`, `<div class="duo"><div><div class="pl" id="pt"></div><div class="here"></div><div class="pl" id="pb" style="margin-top:4px"></div></div><div class="side"><div id="mt">${meter()}</div><div class="talk" id="talk" role="status"></div><div class="bar" id="bar"></div><div id="ms"></div></div></div>`, () => watchHome(), `<button id="sd" aria-label="الصوت"></button>`); $('view').onclick = null; st.tab = 'watch'; tell('play');
+  const sd = () => { $('sd').innerHTML = ic(st.snd ? 'on' : 'off'); }; sd(); on('sd', () => { st.snd = !st.snd; keep(); sd(); snd('m'); });
+  C.load(W.ms); vw = W.ms.length; wShow(); wBar(); talk('', `${ZN} بيلعب بالـ${W.me ? 'أسود' : 'أبيض'}. ${Z.form > .03 ? 'النهارده مركز.' : Z.form < -.03 ? 'النهارده مش في يومه.' : ''}`); wLoop(r);
+}
+function wShow() {
+  const now = vw === W.ms.length; if (now) C.load(W.ms); else X.load(W.ms.slice(0, vw)); const K = now ? C : X; B.set({ P: K.place(), flip: W.me === 8, last: lastOf(W.ms[vw - 1]), chk: king(K), arrow: null, marks: {}, moves: null });
+  const nm = c => { const P = B.o.P, v = k => P.reduce((n, p) => n + (p && (p & 8) === k ? VAL[p & 7] : 0), 0), d = v(c) - v(c ^ 8); return `<b>${c === W.me ? `${ZN}، ${stage(Z)}` : `الكمبيوتر، ${LV[W.lvl]}`}</b><div class="cap">${d > 0 ? `<i>+${d}</i>` : ''}</div>`; }; $('pt').innerHTML = nm(W.me ^ 8); $('pb').innerHTML = nm(W.me);
+  K1.from(null); $('ms').innerHTML = `<div class="mvs" id="mvs" aria-label="النقلات">${W.ms.map((m, i) => { const s = K1.san(m); K1.mk(m); return `${i & 1 ? '' : `<span>${(i >> 1) + 1}</span>`}<button data-p="${i + 1}" class="${i + 1 === vw ? 'cur' : ''} h${W.hd[i] ? dl(W.hd[i].D) : 0}">${s}</button>`; }).join('') || '<span>النقلات هتظهر هنا، ولونها على قد صعوبتها</span>'}</div>`;
+  $('mvs').onclick = z => { const b = z.target.closest('button'); if (b) wGo(+b.dataset.p); }; const c = $('mvs').querySelector('.cur'); if (c) $('mvs').scrollLeft = c.offsetLeft - $('mvs').clientWidth + 90;
+}
+function wGo(p) { // شوف نقلة قديمة: الوضع قبلها وصعوبته، والنقلة نفسها
+  if (!W.over && !W.pause) { W.pause = true; Eng.stop(); run++; wBar(); tell('idle'); } vw = p; wShow(); const i = p - 1, h = W.hd[i], z = W.mv.find(q => q.i === i); if (h) $('mt').innerHTML = meter(h); if (z) wSay(z); else talk(`الكمبيوتر: ${sanAt(i)}`, '');
+}
+const sanAt = i => { K1.load(W.ms.slice(0, i)); return `<bdi>${K1.san(W.ms[i])}</bdi>`; };
+function wSay(z) { const g = z.kind ? wp(z.s) - wp(z.s - z.loss) : 0, by = z.by === 'memory' ? 'فاكر الوضع ده، وغلط فيه قبل كده.' : z.by === 'habit' ? 'بيلعبها من عادته، لأنها نفعت معاه.' : ''; let best = ''; if (g >= .06) { K1.load(W.ms.slice(0, z.i)); best = ` الأحسن <bdi>${K1.san(z.bm)}</bdi>.`; } talk(`${ZN}: ${sanAt(z.i)}`, g >= .06 ? `${g >= .28 ? 'غلطة كبيرة' : g >= .14 ? 'غلطة' : 'مش أحسن حاجة'}: ${ERR[z.kind](z.pc)}${best}` : by || (z.D >= 48 && z.loss < 60 ? 'لقى النقلة الصح في وضع صعب.' : ''), g >= .14 ? 'bad' : z.D >= 48 && z.loss < 60 ? 'good' : ''); }
+function wBar() {
+  if (W.over) return; st.wsp = st.wsp || 0; $('bar').innerHTML = `<button class="btn ${W.pause ? 'go' : ''}" id="ps">${W.pause ? 'كمّل' : 'وقّف'}</button><button class="btn" id="sx">${SP[st.wsp][0]}</button>`;
+  on('ps', () => { W.pause = !W.pause; Eng.stop(); clearTimeout(tmr); const r = ++run; wBar(); tell(W.pause ? 'idle' : 'play'); if (!W.pause) { vw = W.ms.length; wShow(); wLoop(r); } }); on('sx', () => { st.wsp = (st.wsp + 1) % 3; keep(); wBar(); });
+}
+async function wLoop(r) {
+  const nap = t => new Promise(k => setTimeout(k, t)), sp = () => SP[st.wsp || 0][1];
+  while (r === run && !W.pause && !W.over) {
+    const e = C.state(), long = W.ms.length > 260; if (e || long) return wEnd(e || 'long');
+    const zz = C.turn() === W.me; if (zz) {
+      const h = await Eng.ask('human', { ms: W.ms, brain: Z }); if (r !== run) return; h.i = W.ms.length; W.hd[h.i] = h; $('mt').innerHTML = meter(h); tell('play', `${ZN} بيفكر. ${DL[dl(h.D)]}: ${DWHY[h.why](h)}`); talk(`${ZN} بيفكر…`, h.by !== 'think' ? 'الوضع ده مش غريب عليه.' : dl(h.D) > 1 ? 'بياخد وقته، الوضع محتاج حساب.' : '');
+      await nap((h.by !== 'think' ? 700 : 600 + Math.pow(h.D / 100, 1.4) * 6500) * sp()); if (r !== run) return; W.mv.push(h); wPut(h.m); wSay(h); await nap((h.kind ? 1500 : 500) * sp());
+    } else {
+      const h = await Eng.ask('hard', { ms: W.ms, cap: 260 }); if (r !== run) return; W.hd[W.ms.length] = h; $('mt').innerHTML = meter(h); const a = await Eng.ask('best', { ms: W.ms, lvl: W.lvl, cap: 900 }); if (r !== run) return; await nap(900 * sp()); if (r !== run) return; wPut(a.m); await nap(250 * sp());
+    }
+  }
+}
+function wPut(m) { C.mk(m); W.ms.push(m); vw = W.ms.length; sndOf(m, C); wShow(); }
+function wEnd(why) {
+  const res = why === 'mate' ? (C.turn() === W.me ? 0 : 1) : .5, p0 = Learner.power(Z), o = Learner.after(Z, res, W.mv), p1 = Learner.power(Z); W.over = { res, why }; saveZ(); snd(res === 1 ? 'win' : 'no'); wShow();
+  const top = W.hd.map((h, i) => ({ h, i })).filter(x => x.h && W.ms[x.i]).sort((x, y) => y.h.D - x.h.D).slice(0, 3).sort((x, y) => x.i - y.i);
+  $('mt').innerHTML = `<div class="hot"><b>أصعب لحظات الدور</b>${top.map(x => `<button class="btn" data-p="${x.i + 1}">${sanAt(x.i)}<small>${DL[dl(x.h.D)]}</small></button>`).join('')}</div>`; $('mt').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { vw = +b.dataset.p; wShow(); const h = W.hd[vw - 1], z = W.mv.find(q => q.i === vw - 1); if (z) wSay(z); else talk(`الكمبيوتر: ${sanAt(vw - 1)}`, ''); $('talk').innerHTML += `<br>${DL[dl(h.D)]}: ${DWHY[h.why](h)}`; } };
+  talk(res === 1 ? `${ZN} كسب` : res ? 'تعادل' : 'الكمبيوتر كسب', `${why === 'long' ? 'الدور طول، فاتحسب تعادل.' : WHY[why]} ${o.notes.length ? `اتعلم: ${o.notes.map(x => LRN[x.k](x.p)).join('، و')}.` : 'لعب من غير غلطات كبيرة.'}${p1 > p0 ? ` قوته بقت ${p1}.` : ''}${o.up > 0 ? ` واتنقل لمستوى ${LV[Z.lvl]}!` : ''}`, res === 1 ? 'good' : '');
+  $('bar').innerHTML = `<button class="btn" id="zh">شوف تطوره</button><button class="btn go" id="zn">الدور الجاي</button>`; on('zh', () => watchHome()); on('zn', watchNew);
+  if (st.wauto) { tell('play', 'الدور الجاي هيبدأ لوحده.'); later(watchNew, 7000 * Math.max(.3, SP[st.wsp || 0][1])); } else tell('idle', res === 1 ? `${ZN} كسب.` : res ? 'تعادل.' : 'الكمبيوتر كسب.');
 }
 
 // ---------- التشغيل ----------
