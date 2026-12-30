@@ -372,4 +372,4 @@ function wEnd(why) {
 // ---------- التشغيل ----------
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (clock.t) { clock.tick(); clock.stop(); clock.held = true; } if (G) saveG(); } else if (clock.held) { clock.held = false; clock.start(); } });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
-home(st.tab);
+if (location.hash === '#zizo') { home('watch'); watchNew(); } else home(st.tab); // #zizo: ابدأ الفرجة على طول
