@@ -5,7 +5,7 @@ const mF = m => i64(m & 127), mT = m => i64(m >> 7 & 127), uci = (K, m) => K.uci
 
 // ---------- الحفظ ----------
 const mem = { get(k, d) { try { return JSON.parse(localStorage.getItem('cs-' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('cs-' + k, JSON.stringify(v)); } catch { /* التخزين مقفول */ } } };
-const st = Object.assign({ lvl: 0, col: 'w', tc: 0, coach: true, snd: true, tab: 'learn', inst: false }, mem.get('st', {}));
+const st = Object.assign({ lvl: 0, col: 'w', tc: 0, coach: true, snd: true, tab: 'learn', inst: false, tag: true, say: true }, mem.get('st', null) ? {} : { lvl: 5 }, mem.get('st', {}));
 const learned = mem.get('learn', {}), solved = mem.get('puz', {}); let games = mem.get('games', []), G = mem.get('game', null);
 const keep = () => mem.set('st', st);
 
@@ -22,7 +22,7 @@ const ART = {
 const INKS = { w: ['#fffdf5', '#cfc6ad', '#33291d'], b: ['#5d5853', '#23201e', '#0b0a09'] };
 $('defs').innerHTML = '<style>.l{fill:none;stroke-linecap:round}.wl .l{stroke:#8b7e66}.bl .l{stroke:#b9b1a5}.wl .k{fill:#33291d;stroke:none}.bl .k{fill:#e9e3d6;stroke:none}</style>' + ['w', 'b'].map(c => `<linearGradient id="g${c}" gradientUnits="userSpaceOnUse" x1="28" y1="10" x2="74" y2="30"><stop offset=".25" stop-color="${INKS[c][0]}"/><stop offset="1" stop-color="${INKS[c][1]}"/></linearGradient>` + Object.keys(ART).map(k => `<symbol id="${c + k}" viewBox="0 0 100 100"><ellipse cx="53" cy="91" rx="33" ry="5" fill="#000" opacity=".28"/><g class="${c}l" fill="url(#g${c})" stroke="${INKS[c][2]}" stroke-width="3" stroke-linejoin="round">${ART[k]}</g></symbol>`).join('')).join('') + '<symbol id="star" viewBox="0 0 100 100"><path d="M50 14l11 24 26 3-19 18 5 26-23-13-23 13 5-26-19-18 26-3z" fill="#f0c93e" stroke="#7a5a08" stroke-width="4" stroke-linejoin="round"/></symbol>';
 const cd = p => (p & 8 ? 'b' : 'w') + ' PNBRQK'[p & 7], pic = k => `<svg class="p" viewBox="0 0 100 100" aria-hidden="true"><use href="#${k}"/></svg>`;
-const IC = { back: 'M9 5l7 7-7 7', learn: 'M4 5q5-2 8 1v14q-3-3-8-1zM20 5q-5-2-8 1v14q3-3 8-1z', watch: 'M2 12q10-14 20 0-10 14-20 0M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6', puz: 'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8M17 4v3h3', play: 'M8 21h8M9 21q3-6 0-10h6q-3 4 0 10M12 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7', ok: 'M5 13l5 5L19 7', hint: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c1 1 1 1.500 1 2.500h6c0-1 0-1.500 1-2.500A6 6 0 0 0 12 3', undo: 'M9 7L4 12l5 5M4 12h10a5 5 0 0 1 5 5v1', eye: 'M2 12q10-14 20 0-10 14-20 0M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6', more: 'M5 12h.01M12 12h.01M19 12h.01', on: 'M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11', off: 'M4 9v6h4l5 4V5L8 9zM17 10l4 4M21 10l-4 4', flip: 'M7 4v15M7 4L3 8M7 4l4 4M17 20V5M17 20l-4-4M17 20l4-4', share: 'M12 15V3M12 3L8 7M12 3l4 4M6 11H5v10h14V11h-1', prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7' };
+const IC = { back: 'M9 5l7 7-7 7', learn: 'M4 5q5-2 8 1v14q-3-3-8-1zM20 5q-5-2-8 1v14q3-3 8-1z', watch: 'M2 12q10-14 20 0-10 14-20 0M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6', puz: 'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8M17 4v3h3', play: 'M8 21h8M9 21q3-6 0-10h6q-3 4 0 10M12 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7', ok: 'M5 13l5 5L19 7', hint: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c1 1 1 1.500 1 2.500h6c0-1 0-1.500 1-2.500A6 6 0 0 0 12 3', undo: 'M9 7L4 12l5 5M4 12h10a5 5 0 0 1 5 5v1', eye: 'M2 12q10-14 20 0-10 14-20 0M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6', more: 'M5 12h.01M12 12h.01M19 12h.01', on: 'M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11', off: 'M4 9v6h4l5 4V5L8 9zM17 10l4 4M21 10l-4 4', flip: 'M7 4v15M7 4L3 8M7 4l4 4M17 20V5M17 20l-4-4M17 20l4-4', share: 'M12 15V3M12 3L8 7M12 3l4 4M6 11H5v10h14V11h-1', prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', fun: 'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4q0 5 4 5M17 6h3q0 5-4 5M12 14v4M8 20.500q4-4 8 0z' };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 
 // ---------- الصوت ----------
@@ -46,8 +46,8 @@ const Eng = { w: null, id: 0, wait: new Map(), slow: null,
 // ---------- الرقعة ----------
 const B = (() => {
   const el = document.createElement('div'); el.className = 'frame';
-  el.innerHTML = `<div class="bd"><div class="sqs">${Array.from({ length: 64 }, (_, i) => `<button data-i="${i}" tabindex="${i === 52 ? 0 : -1}" class="${(i >> 3) + (i & 7) & 1 ? 'd' : ''}"></button>`).join('')}</div><div class="pcs" aria-hidden="true"></div><svg class="arr" viewBox="0 0 8 8" aria-hidden="true"></svg><div class="promo" hidden></div></div>`;
-  const bd = el.firstChild, sqs = bd.children[0], pcs = bd.children[1], arr = bd.children[2], pro = bd.children[3], cells = [...sqs.children];
+  el.innerHTML = `<div class="bd"><div class="sqs">${Array.from({ length: 64 }, (_, i) => `<button data-i="${i}" tabindex="${i === 52 ? 0 : -1}" class="${(i >> 3) + (i & 7) & 1 ? 'd' : ''}"></button>`).join('')}</div><div class="pcs" aria-hidden="true"></div><svg class="arr" viewBox="0 0 8 8" aria-hidden="true"></svg><div class="promo" hidden></div><div class="tag" aria-hidden="true" hidden></div></div>`;
+  const bd = el.firstChild, sqs = bd.children[0], pcs = bd.children[1], arr = bd.children[2], pro = bd.children[3], lab = bd.children[4], cells = [...sqs.children];
   const o = { P: Array(64).fill(0), flip: false, last: [], chk: -1, marks: {}, stars: [], arrow: null, moves: null, onMove: null, onTap: null }; let sel = -1, live = new Map(), drag = null;
   const sqOf = i => o.flip ? (i >> 3) * 8 + 7 - (i & 7) : (7 - (i >> 3)) * 8 + (i & 7), xy = s => o.flip ? [7 - (s & 7), s >> 3] : [s & 7, 7 - (s >> 3)], at = s => { const [c, r] = xy(s); return `translate(${c * 100}%,${r * 100}%)`; };
   const from = s => o.moves ? o.moves.filter(m => mF(m) === s) : [];
@@ -66,18 +66,22 @@ const B = (() => {
     for (const q of old.values()) q.el.remove(); for (const [s, q] of nx) if (!drag || drag.el !== q.el) q.el.style.transform = at(s); live = nx;
     arr.innerHTML = !o.arrow ? '' : [o.arrow].map(([a, b, col = '#2f8f1d']) => { const [p, q] = [a, b].map(s => xy(s).map(v => v + .5)), dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy), u = dx / l, v = dy / l, x = q[0] - u * .42, y = q[1] - v * .42; return `<g opacity=".88" fill="${col}" stroke="${col}"><path d="M${p[0] + u * .2} ${p[1] + v * .2}L${x} ${y}" stroke-width=".17" stroke-linecap="round"/><path stroke="none" d="M${q[0]} ${q[1]}L${x - v * .27} ${y + u * .27}L${x + v * .27} ${y - u * .27}z"/></g>`; }).join('');
   }
+  function tag(s) { // اسم القطعة بالإنجليزي لما تلمسها
+    const q = EN[o.P[s] & 7]; if (!q) return; if (st.tag) { const [x, y] = xy(s); lab.hidden = true; void lab.offsetWidth; lab.textContent = q.w; lab.style.left = Math.max(13, Math.min(87, x * 12.5 + 6.25)) + '%'; lab.style.top = (y < 1 ? 13.5 : y * 12.5 - 1) + '%'; lab.className = y < 1 ? 'tag dn' : 'tag'; lab.hidden = false; } if (st.say) Voice.touch(q.w);
+  }
+  lab.onanimationend = () => { lab.hidden = true; };
   function commit(L, t) { sel = -1; if (L.length === 1) return o.onMove(L[0]); const [x, y] = xy(t), us = o.P[mF(L[0])] & 8; pro.innerHTML = `<div style="${x > 5 ? 'right:0' : `left:${x * 12.5}%`};${y < 4 ? 'top' : 'bottom'}:0">${[5, 2, 4, 3].map(p => `<button data-m="${L.find(m => (m >> 14 & 7) === p)}" aria-label="${AR[p][0]}">${pic(cd(p | us))}</button>`).join('')}</div>`; pro.hidden = false; }
   function attempt(f, t) { const L = from(f).filter(m => mT(m) === t); if (!L.length) return false; commit(L, t); return true; }
-  function choose(s) { if (o.onTap) return o.onTap(s); if (sel >= 0 && s !== sel && attempt(sel, s)) return; sel = s !== sel && from(s).length ? s : -1; draw(); }
+  function choose(s) { if (o.onTap) return o.onTap(s); if (sel >= 0 && s !== sel && attempt(sel, s)) return; sel = s !== sel && from(s).length ? s : -1; if (sel >= 0) tag(s); draw(); }
   pro.onclick = e => { const k = e.target.closest('button'); pro.hidden = true; if (k) o.onMove(+k.dataset.m); else draw(); }; pro.onpointerdown = e => e.stopPropagation();
   const hit = e => { const r = bd.getBoundingClientRect(), c = Math.floor((e.clientX - r.left) / r.width * 8), w = Math.floor((e.clientY - r.top) / r.height * 8); return c < 0 || c > 7 || w < 0 || w > 7 ? -1 : w * 8 + c; };
-  bd.onpointerdown = e => { if (e.button || drag) return; const i = hit(e); if (i < 0) return; const s = sqOf(i); if (o.onTap || !from(s).length || sel >= 0 && from(sel).some(m => mT(m) === s)) return choose(s); drag = { s, was: sel === s, el: live.get(s).el, x: e.clientX, y: e.clientY, on: false }; sel = s; try { bd.setPointerCapture(e.pointerId); } catch { /* مش مهم */ } draw(); };
+  bd.onpointerdown = e => { if (e.button || drag) return; const i = hit(e); if (i < 0) return; const s = sqOf(i); if (o.onTap || !from(s).length || sel >= 0 && from(sel).some(m => mT(m) === s)) return choose(s); drag = { s, was: sel === s, el: live.get(s).el, x: e.clientX, y: e.clientY, on: false }; sel = s; tag(s); try { bd.setPointerCapture(e.pointerId); } catch { /* مش مهم */ } draw(); };
   bd.onpointermove = e => { if (!drag) return; if (!drag.on && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return; drag.on = true; const r = bd.getBoundingClientRect(), q = r.width / 8, up = e.pointerType === 'touch' ? q * .55 : 0; drag.el.classList.add('drag'); drag.el.style.transform = `translate(${e.clientX - r.left - q / 2}px,${e.clientY - r.top - q / 2 - up}px)`; const i = hit(e); cells.forEach((c, k) => c.classList.toggle('hov', k === i && c.classList.contains('to'))); };
   const drop = e => { if (!drag) return; const d = drag; drag = null; d.el.classList.remove('drag'); const i = e.type === 'pointerup' ? hit(e) : -1, t = i < 0 ? -1 : sqOf(i); if (d.on) { if (t >= 0 && t !== d.s && attempt(d.s, t)) { if (!pro.hidden) draw(); return; } } else if (d.was) sel = -1; draw(); };
   bd.onpointerup = drop; bd.onpointercancel = drop;
   sqs.onclick = e => { if (e.detail === 0) { const k = e.target.closest('button'); if (k) choose(sqOf(+k.dataset.i)); } };
   sqs.onkeydown = e => { const i = cells.indexOf(document.activeElement), d = { ArrowUp: -8, ArrowDown: 8, ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (i < 0 || !d) return; e.preventDefault(); const n = i + d; if (n < 0 || n > 63 || Math.abs(d) === 1 && n >> 3 !== i >> 3) return; cells[i].tabIndex = -1; cells[n].tabIndex = 0; cells[n].focus(); };
-  return { el, o, set(n) { Object.assign(o, n); sel = -1; pro.hidden = true; draw(); }, clean() { Object.assign(o, { flip: false, last: [], chk: -1, marks: {}, stars: [], arrow: null, moves: null, onMove: null, onTap: null }); } };
+  return { el, o, set(n) { Object.assign(o, n); sel = -1; pro.hidden = true; if (n.P && !n.moves) lab.hidden = true; draw(); }, clean() { Object.assign(o, { flip: false, last: [], chk: -1, marks: {}, stars: [], arrow: null, moves: null, onMove: null, onTap: null }); } };
 })();
 const king = K => K.chk() ? i64(K.king()) : -1, lastOf = m => m ? [mF(m), mT(m)] : [];
 
@@ -111,7 +115,7 @@ function whyBad(fen, m, after, best, before) { // ليه النقلة دي غل�
   if (after.s > 29000) { const n = Math.ceil((30000 - after.s + 1) / 2); return `كده الخصم يقدر يعمل كش مات ${n < 2 ? 'في النقلة الجاية' : `في ${n} نقلات`}.`; }
   if (before.s > 29000 && best !== m) return 'كان عندك كش مات وضاع.';
   if (r) { const t = r >> 7 & 127, f = r & 127, q = K1.b[t], a = K1.b[f];
-    if (r >> 17 & 1) { const v = VAL[q & 7] || 1; K1.mk(r); const net = v - K1.see(t); K1.un(); if (net > 0) return `${pN(q || 1)} على ${sN(t)} ${fem(q) ? 'بقت' : 'بقى'} في خطر: ${pN(a)} بتاع الخصم يقدر ${fem(a) ? 'تاكل' : 'ياكل'}${fem(q) ? 'ها' : 'ه'}${net < v ? ' ويكسب في التبديل' : ''}.`; }
+    if (r >> 17 & 1) { const v = VAL[q & 7] || 1; K1.mk(r); const net = v - K1.see(t); K1.un(); if (net > 0) return `${pN(q || 1)} على ${sN(t)} ${fem(q) ? 'بقت' : 'بقى'} في خطر: ${pN(a)} ${fem(a) ? 'بتاعة الخصم تقدر تاكل' : 'بتاع الخصم يقدر ياكل'}${fem(q) ? 'ها' : 'ه'}${net < v ? ' ويكسب في التبديل' : ''}.`; }
     K1.mk(r); const k = K1.see(t) ? [] : forks(K1, t); const tx = k.length > 1 ? `كده الخصم يعمل شوكة بـ${pN(a)} على ${sN(t)}: على ${list2(K1, k)}.` : ''; K1.un(); if (tx) return tx; }
   if (r) { const f2 = K1.fen(), w = whyGood(f2, r, after.s); return `أقوى رد للخصم ${sanOf(f2, r)}: ${w}`; }
   return 'النقلة دي بتضعف موقفك، وكان فيه أقوى منها.';
@@ -123,16 +127,16 @@ const sanOf = (fen, m) => { K1.from(fen); return `<bdi>${K1.san(m)}</bdi>`; };
 
 // ---------- التنقل ----------
 let run = 0; // رقم الشاشة الحالية، عشان أي رد متأخر يتجاهل
-const TABS = [['learn', 'اتعلم'], ['puz', 'تمارين'], ['play', 'العب'], ['watch', 'اتفرج']];
+const TABS = [['learn', 'اتعلم'], ['fun', 'تحديات'], ['puz', 'تمارين'], ['play', 'العب'], ['watch', 'اتفرج']];
 $('tabs').innerHTML = TABS.map(([k, n]) => `<button data-t="${k}">${ic(k)}${n}</button>`).join(''); $('back').innerHTML = ic('back');
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) home(b.dataset.t); };
-function screen(title, html, back, tools = '') { run++; Eng.stop(); clock.stop(); clearTimeout(tmr); closeSheet(); B.clean(); tell('idle'); document.body.classList.toggle('full', !!back); $('title').textContent = title; $('back').hidden = !back; $('back').onclick = back || null; $('tools').innerHTML = tools; $('view').innerHTML = html; scrollTo(0, 0); const h = document.querySelector('.here'); if (h) h.replaceWith(B.el); for (const b of $('tabs').children) { b.className = b.dataset.t === st.tab ? 'on' : ''; b.toggleAttribute('aria-current', b.dataset.t === st.tab); } return run; }
-function home(t) { st.tab = t; keep(); ({ learn: learnHome, puz: puzHome, play: playHome, watch: watchHome })[t](); }
+function screen(title, html, back, tools = '') { run++; Eng.stop(); clock.stop(); clearTimeout(tmr); closeSheet(); noParty(); B.clean(); tell('idle'); document.body.classList.toggle('full', !!back); $('title').textContent = title; $('back').hidden = !back; $('back').onclick = back || null; $('tools').innerHTML = tools || (back ? '' : pill()); on('rk', ladder); $('view').innerHTML = html; scrollTo(0, 0); const h = document.querySelector('.here'); if (h) h.replaceWith(B.el); for (const b of $('tabs').children) { b.className = b.dataset.t === st.tab ? 'on' : ''; b.toggleAttribute('aria-current', b.dataset.t === st.tab); } return run; }
+function home(t) { st.tab = t; keep(); ({ learn: learnHome, fun: funHome, puz: puzHome, play: playHome, watch: watchHome })[t](); }
 let tmr = 0; const later = (f, t) => { const r = run; clearTimeout(tmr); tmr = setTimeout(() => { if (r === run) f(); }, t); };
 function sheet(html, acts) { const s = $('sheet'); s.innerHTML = `<div role="dialog" aria-modal="true">${html}${acts.map(([n, , c], i) => `<button class="btn ${c || ''}" data-a="${i}">${n}</button>`).join('')}</div>`; s.hidden = false; s.onclick = e => { const b = e.target.closest('[data-a]'); if (b) { closeSheet(); acts[+b.dataset.a][1](); } else if (e.target === s && acts.cancel) { closeSheet(); acts.cancel(); } }; s.querySelector('button').focus({ preventScroll: true }); }
 function closeSheet() { $('sheet').hidden = true; $('sheet').innerHTML = ''; }
 const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
-function talk(t, x, c = '') { const e = $('talk'); if (e) { e.className = 'talk ' + c; e.innerHTML = (t ? `<b class="t">${t}</b>` : '') + (x || ''); } }
+function talk(t, x, c = '') { const e = $('talk'); if (e) { e.className = 'talk ' + c; e.innerHTML = (t ? `<b class="t">${t}</b>` : '') + enx(x || ''); } }
 
 // ---------- اتعلم ----------
 let instEv = null; const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
@@ -140,17 +144,19 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; i
 function installCard() { if (st.inst || standalone() || !location.protocol.startsWith('http') || !(isIOS || instEv)) return ''; return `<div class="inst"><img src="icon-180.png" alt=""><div><b>حطه على شاشة الموبايل</b>${isIOS ? `اضغط ${ic('share')} مشاركة، وبعدها «إضافة إلى الشاشة الرئيسية». هيفتح زي أي تطبيق ومن غير نت.` : '<button class="btn" id="inst">ثبّت التطبيق</button>'}</div><button id="noinst" aria-label="اخفي">×</button></div>`; }
 function learnHome() {
   const next = LESSONS.find(l => !learned[l.id]), n = LESSONS.filter(l => learned[l.id]).length;
-  screen('مدرسة الشطرنج', installCard() + `<div class="hello"><h2>${!n ? 'ابدأ من أول درس' : next ? `خلصت ${n} من ${LESSONS.length} درس` : 'خلصت كل الدروس'}</h2><p>${next ? `الدرس الجاي: ${next.t}` : 'راجع أي درس، أو روح للتمارين.'}</p>${next ? `<button class="btn go" id="go">${n ? 'كمّل' : 'ابدأ'}</button>` : ''}</div>` + GROUPS.map((g, i) => { const L = LESSONS.filter(l => l.g === i); return `<div class="grp"><span>${g}</span><span>${L.filter(l => learned[l.id]).length}/${L.length}</span></div><div class="tiles" id="tiles${i}" style="--n:${L.length}">${L.map(l => `<button data-l="${l.id}" class="${l === next ? 'next' : ''}">${pic(l.ic)}${l.t}${learned[l.id] ? `<span class="ok" role="img" aria-label="خلص">${ic('ok')}</span>` : ''}</button>`).join('')}</div>`; }).join(''));
-  $('view').onclick = e => { const b = e.target.closest('[data-l]'); if (b) lesson(LESSONS.find(l => l.id === b.dataset.l)); };
+  screen('مدرسة الشطرنج', installCard() + `<div class="hello"><h2>${!n ? 'ابدأ من أول درس' : next ? `خلصت ${n} من ${LESSONS.length} درس` : 'خلصت كل الدروس'}</h2><p>${next ? `الدرس الجاي: ${next.t}` : 'راجع أي درس، أو روح للتمارين.'}</p>${next ? `<button class="btn go" id="go">${n ? 'كمّل' : 'ابدأ'}</button>` : ''}</div><div class="grp"><span>القطع بالإنجليزي</span><span>${mastered()}/6</span></div>${strip6()}<div class="bar" style="margin-top:8px"><button class="btn" id="nq">اختبر نفسك</button><button class="btn" id="nw">كل الكلمات</button></div>` + GROUPS.map((g, i) => { const L = LESSONS.filter(l => l.g === i); return `<div class="grp"><span>${g}</span><span>${L.filter(l => learned[l.id]).length}/${L.length}</span></div><div class="tiles" id="tiles${i}" style="--n:${L.length}">${L.map(l => `<button data-l="${l.id}" class="${l === next ? 'next' : ''}">${pic(l.ic)}${l.t}<bdi>${wordOf(l.id).w}</bdi>${learned[l.id] ? `<span class="ok" role="img" aria-label="خلص">${ic('ok')}</span>` : ''}</button>`).join('')}</div>`; }).join(''));
+  $('view').onclick = e => { const b = e.target.closest('[data-l]'); if (b) return lesson(LESSONS.find(l => l.id === b.dataset.l)); const p = e.target.closest('[data-p]'); if (p) nameCard(+p.dataset.p); };
+  on('nq', () => quiz('p')); on('nw', wordsPage);
   on('go', () => lesson(next)); on('noinst', () => { st.inst = true; keep(); learnHome(); }); on('inst', async () => { instEv.prompt(); await instEv.userChoice; instEv = null; learnHome(); });
 }
 function lesson(L, n = 0) {
-  const r = screen(L.t, `<div class="duo"><div class="here"></div><div class="side"><div class="dots">${L.s.map((_, i) => `<i class="${i < n ? 'on' : i === n ? 'cur' : ''}"></i>`).join('')}</div><div class="talk" id="talk" role="status"></div><div class="bar" id="bar"></div></div></div>`, () => home('learn')); $('view').onclick = null;
+  const r = screen(L.t, `<div class="duo"><div class="here"></div><div class="side"><div class="dots">${L.s.map((_, i) => `<i class="${i < n ? 'on' : i === n ? 'cur' : ''}"></i>`).join('')}</div><div class="talk" id="talk" role="status"></div><div class="bar" id="bar"></div></div></div>`, () => home('learn'), sayBtn(wordOf(L.id).w)); $('view').onclick = null; if (!n) Voice.say(wordOf(L.id).w);
   const s = L.s[n], full = s.f.includes(' ') ? s.f : s.f + ' w - - 0 1', last = n === L.s.length - 1;
   const next = () => last ? finish() : lesson(L, n + 1), nextBtn = () => { $('bar').innerHTML = `${s.k === 'info' ? '' : '<button class="btn" id="redo">عيدها</button>'}<button class="btn go" id="nx">${last ? 'خلّص الدرس' : 'اللي بعده'}</button>`; on('nx', next); on('redo', () => lesson(L, n)); };
   const helpBtn = f => { $('bar').innerHTML = `<button class="btn" id="hp">${ic('hint')} وريني</button>`; on('hp', f); };
   const good = x => { snd('ok'); B.set({ moves: null, arrow: null }); talk('برافو', x, 'good'); const d = document.querySelector('.dots .cur'); if (d) d.className = 'on'; nextBtn(); };
-  function finish() { learned[L.id] = 1; mem.set('learn', learned); snd('win'); const nx = LESSONS[LESSONS.indexOf(L) + 1]; screen(L.t, `<div class="done">${pic(L.ic)}<h2>خلصت درس «${L.t}»</h2><p>${nx ? `اللي بعده: ${nx.t}` : 'دي كانت آخر حاجة. جرّب اللي اتعلمته في التمارين وقدام الكمبيوتر.'}</p></div><div class="bar" style="max-width:420px;margin:14px auto"><button class="btn" id="hm">كل الدروس</button><button class="btn go" id="nl">${nx ? 'الدرس الجاي' : 'روح للتمارين'}</button></div>`, () => home('learn')); on('hm', () => home('learn')); on('nl', () => nx ? lesson(nx) : home('puz')); }
+  function finish() { const first = !learned[L.id], W0 = wordOf(L.id); learned[L.id] = 1; mem.set('learn', learned); snd('win'); const nx = LESSONS[LESSONS.indexOf(L) + 1]; screen(L.t, `<div class="done">${pic(L.ic)}<h2>خلصت درس «${L.t}»</h2><p>${nx ? `اللي بعده: ${nx.t}` : 'دي كانت آخر حاجة. جرّب اللي اتعلمته في التمارين وقدام الكمبيوتر.'}</p></div><div class="ask1"><p>${W0.p || W0.v !== undefined ? 'وفاكر اسمها بالإنجليزي؟' : `و«${W0.ar}» بالإنجليزي؟`}</p><div class="bar" id="q1"></div></div><div class="bar" style="max-width:420px;margin:14px auto"><button class="btn" id="hm">كل الدروس</button><button class="btn go" id="nl">${nx ? 'الدرس الجاي' : 'روح للتمارين'}</button></div>`, () => home('learn')); if (first) party(); gain(first ? 20 : 3); const O = mix([W0, ...mix((W0.v !== undefined ? EN.slice(1) : WORDS).filter(q => q !== W0)).slice(0, 2)]); $('q1').innerHTML = O.map((q, i) => `<button class="btn w" data-o="${i}"><bdi>${q.w}</bdi></button>`).join(''); $('q1').onclick = e => { const b = e.target.closest('[data-o]'); if (!b || b.disabled) return; const ok = O[+b.dataset.o] === W0; for (const c of $('q1').children) { c.disabled = true; if (O[+c.dataset.o] === W0) c.classList.add('yes'); } if (!ok) b.classList.add('not'); const k = know(); k[W0.w] = ok ? (k[W0.w] || 0) + 1 : 0; mem.set('names', k); snd(ok ? 'ok' : 'no'); Voice.say(W0.w); if (ok) gain(5); };
+    on('hm', () => home('learn')); on('nl', () => nx ? lesson(nx) : home('puz')); }
   C.from(full); const view = (m, e = {}) => B.set({ P: C.place(), last: lastOf(m), chk: king(C), arrow: null, marks: {}, ...e }), marks = Object.fromEntries((s.hl || []).map(q => [sqi(q), 'hl']));
   B.set({ flip: s.me ? s.me === 'b' : s.k !== 'info' && full.includes(' b ') });
 
@@ -197,20 +203,20 @@ function puzzle(p) {
     const fen = C.fen(); C.mk(m); i++; sndOf(m, C); view(m, { moves: null }); if (C.state() === 'mate' || i >= p.l.length) return win(m, fen);
     talk('صح، كمّل', 'الخصم بيرد…', 'good'); later(() => { const a = find(C, p.l[i]) || C.legal()[0]; C.mk(a); i++; sndOf(a, C); open(a); talk('صح، كمّل', p.t === 'w' ? 'اكسب القطعة.' : 'دلوقتي خلّصها.', 'good'); }, 700);
   };
-  function win(m, fen) { snd('ok'); if (clean) { const s = mem.get('streak', 0) + 1; mem.set('streak', s); mem.set('top', Math.max(s, mem.get('top', 0))); } if (!solved[p.id] || clean) solved[p.id] = clean ? 2 : solved[p.id] || 1; mem.set('puz', solved);
+  function win(m, fen) { snd('ok'); gain(!solved[p.id] ? clean ? 10 : 5 : clean ? 2 : 0); if (clean) { const s = mem.get('streak', 0) + 1; mem.set('streak', s); mem.set('top', Math.max(s, mem.get('top', 0))); } if (!solved[p.id] || clean) solved[p.id] = clean ? 2 : solved[p.id] || 1; mem.set('puz', solved);
     talk(p.t === 'w' ? 'برافو' : 'كش مات', p.t !== 'w' ? 'الملك مش عارف يهرب ولا يسد ولا ياكل.' : p.th === 'fork' ? 'دي شوكة: قطعة واحدة هاجمت هدفين، والخصم لحق ينقذ واحد بس.' : p.th === 'hang' ? 'القطعة كانت من غير حماية كفاية. قبل كل نقلة، دور على القطع السايبة عند الخصم.' : 'كسبت قطعة بسلسلة نقلات. احسب رد الخصم قبل ما تلعب.', 'good');
     $('bar').innerHTML = `<button class="btn" id="redo">عيده</button><button class="btn go" id="nx">اللي بعده</button>`; on('redo', () => puzzle(p)); on('nx', () => puzzle(L.slice(n + 1).concat(L).find(q => !solved[q.id]) || L[(n + 1) % L.length])); }
   open(0); talk(`دور ${who}`, ask);
 }
 
 // ---------- العب ----------
-const LV = ['مبتدئ', 'سهل', 'متوسط', 'صعب', 'محترف'], TC = [[0, 'من غير'], [300, '5 د'], [600, '10 د'], [1800, '30 د']];
+const LV = ['مبتدئ', 'سهل', 'متوسط', 'صعب', 'محترف', 'أول مرة'], LVO = [5, 0, 1, 2, 3, 4], TC = [[0, 'من غير'], [300, '5 د'], [600, '10 د'], [1800, '30 د']];
 const clock = { t: 0, last: 0, start() { this.stop(); if (!G || !G.tc || G.over) return; this.last = performance.now(); this.t = setInterval(() => this.tick(), 200); }, tick() { const n = performance.now(), s = C.turn() >> 3; G.clk[s] = Math.max(0, G.clk[s] - (n - this.last)); this.last = n; paintClk(); if (!G.clk[s]) { this.stop(); endGame(C.bare(s ? 0 : 8) ? 'draw' : s === G.me >> 3 ? 'lose' : 'win', 'time'); } }, stop() { if (this.t) { clearInterval(this.t); this.t = 0; } } };
 const saveG = () => mem.set('game', G);
 function playHome() {
   const live = G && !G.over && G.ms.length > 0;
   screen('العب ضد الكمبيوتر', `<div class="setup">${live ? `<button class="btn go" id="res" style="width:100%;margin-bottom:18px">كمّل الدور الحالي</button>` : ''}
-<fieldset><legend>المستوى</legend><div class="seg" data-s="lvl">${LV.map((n, i) => `<button data-v="${i}">${n}</button>`).join('')}</div></fieldset>
+<fieldset><legend>المستوى</legend><div class="seg six" data-s="lvl">${LVO.map(i => `<button data-v="${i}">${LV[i]}</button>`).join('')}</div></fieldset>
 <fieldset><legend>هتلعب بـ</legend><div class="seg" data-s="col"><button data-v="w">${pic('wK')}أبيض</button><button data-v="r">${pic('wN')}عشوائي</button><button data-v="b">${pic('bK')}أسود</button></div></fieldset>
 <fieldset><legend>الوقت</legend><div class="seg" data-s="tc">${TC.map(([v, n]) => `<button data-v="${v}">${n}</button>`).join('')}</div></fieldset>
 <button class="sw" id="co" role="switch"><span>المدرب<small>يوقفك قبل الغلطات الكبيرة ويشرحلك ليه</small></span><i></i></button>
@@ -255,7 +261,7 @@ async function mine(m) {
   const r = run, before = pre, fen = C.fen(); clock.stop(); busy = true; G.hist.push(G.clk.slice()); G.ms.push(m); C.mk(m); vw = G.ms.length; sndOf(m, C); show(); saveG(); const e = C.state(); if (e) return endGame(e === 'mate' ? 'win' : 'draw', e);
   let note = null;
   if (st.coach && before) { talk('', 'المدرب بيبص على نقلتك…'); const b = await before; if (r !== run) return; const a = b.m === m ? null : await Eng.ask('study', { ms: G.ms.slice(), cap: 380 }); if (r !== run) return;
-    const g = a ? gradeOf(b, a, m) : 0; if (g > 1) { snd('no'); return sheet(`<h2>${GR[g]}؟ استنى لحظة</h2><p>${whyBad(fen, m, a, b.m, b)}</p>`, [['رجّعها وفكّر تاني', () => { G.ms.pop(); G.clk = G.hist.pop(); vw = G.ms.length; C.load(G.ms); saveG(); myTurn(r); talk('فكّر تاني', 'قبل كل نقلة اسأل: الخصم هيرد بإيه؟ وفيه قطعة من غير حماية؟'); }, 'go'], ['وريني الأحسن', () => { G.ms.pop(); G.clk = G.hist.pop(); vw = G.ms.length; C.load(G.ms); saveG(); myTurn(r); pre = Promise.resolve(b); show({ arrow: [mF(b.m), mT(b.m)] }); talk(`الأحسن: ${sanOf(fen, b.m)}`, whyGood(fen, b.m, b.s)); }], ['كمّل بيها', () => reply(r)]]); }
+    const g = a ? gradeOf(b, a, m) : 0; if (g > 1) { snd('no'); return sheet(`<h2>${GR[g]}؟ استنى لحظة</h2><p>${enx(whyBad(fen, m, a, b.m, b))}</p>`, [['رجّعها وفكّر تاني', () => { G.ms.pop(); G.clk = G.hist.pop(); vw = G.ms.length; C.load(G.ms); saveG(); myTurn(r); talk('فكّر تاني', 'قبل كل نقلة اسأل: الخصم هيرد بإيه؟ وفيه قطعة من غير حماية؟'); }, 'go'], ['وريني الأحسن', () => { G.ms.pop(); G.clk = G.hist.pop(); vw = G.ms.length; C.load(G.ms); saveG(); myTurn(r); pre = Promise.resolve(b); show({ arrow: [mF(b.m), mT(b.m)] }); talk(`الأحسن: ${sanOf(fen, b.m)}`, whyGood(fen, b.m, b.s)); }], ['كمّل بيها', () => reply(r)]]); }
     note = b.m === m ? ['نقلة ممتازة', whyGood(fen, m, b.s)] : g ? ['فيه أحسن', `كان ممكن ${sanOf(fen, b.m)}: ${whyGood(fen, b.m, b.s)}`] : ['نقلة كويسة', '']; }
   if (note) talk(...note); else talk('', 'الكمبيوتر بيفكر…'); reply(r, note);
 }
@@ -265,7 +271,7 @@ async function reply(r, note) {
   G.hist.push(G.clk.slice()); G.ms.push(a.m); C.mk(a.m); vw = G.ms.length; sndOf(a.m, C); saveG(); const e = C.state(); if (e) { busy = false; return endGame(e === 'mate' ? 'lose' : 'draw', e); } myTurn(r, a.m);
 }
 function undo() { if (!G.ms.length || G.over) return; const k = C.turn() === G.me ? 2 : 1, n = Math.max(G.me ? 1 : 0, G.ms.length - k); if (n >= G.ms.length) return; Eng.stop(); G.clk = (G.hist[n] || G.clk).slice(); G.ms.length = n; G.hist.length = n; saveG(); game(); }
-function endGame(r, why) { clock.stop(); Eng.stop(); busy = false; G.over = { r, why }; vw = G.ms.length; saveG(); if (G.ms.length > 3) { games = [G, ...games.filter(g => g.id !== G.id)].slice(0, 8); mem.set('games', games); } snd(r === 'win' ? 'win' : 'no'); show(); bars(); talk(OV[r], WHY[why] + (G.ms.length > 3 ? ' راجع الدور عشان تعرف غلطت فين.' : ''), r === 'win' ? 'good' : ''); }
+function endGame(r, why) { clock.stop(); Eng.stop(); busy = false; G.over = { r, why }; vw = G.ms.length; saveG(); if (G.ms.length > 3) { games = [G, ...games.filter(g => g.id !== G.id)].slice(0, 8); mem.set('games', games); } snd(r === 'win' ? 'win' : 'no'); if (r === 'win') party(); if (G.ms.length > 9) gain(r === 'win' ? 20 + LVO.indexOf(G.lvl) * 8 : r === 'draw' ? 12 : 6); show(); bars(); talk(OV[r], WHY[why] + (G.ms.length > 3 ? ' راجع الدور عشان تعرف غلطت فين.' : ''), r === 'win' ? 'good' : ''); }
 
 // ---------- مراجعة الدور ----------
 async function review(g) {

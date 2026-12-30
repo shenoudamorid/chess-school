@@ -153,12 +153,13 @@ const place=()=>Array.from({length:64},(_,i)=>b[sq(i)]);
 function fen(){let o='';for(let r=7;r>=0;r--){let e=0;for(let f=0;f<8;f++){const p=b[r*16+f];if(!p){e++;continue}if(e){o+=e;e=0}const l=' pnbrqk'[p&7];o+=p&8?l:l.toUpperCase()}if(e)o+=e;if(r)o+='/'}
   const c=(cast&1?'K':'')+(cast&2?'Q':'')+(cast&4?'k':'')+(cast&8?'q':'');return`${o} ${stm?'b':'w'} ${c||'-'} ${ep>=0?nm(ep):'-'} ${half} 1`}
 function load(ms,f){from(f);for(const m of ms)mk(m)}
-const LV=[{d:1,n:150,slip:.32},{d:2,n:75,slip:.1},{d:3,n:22,slip:0},{d:7,ms:700},{d:50,ms:2400}];
+const LV=[{d:1,n:150,slip:.32},{d:2,n:75,slip:.1},{d:3,n:22,slip:0},{d:7,ms:700},{d:50,ms:2400},{d:1,n:220,slip:.45,r:.3},{d:1,n:260,slip:.5,r:.45}];
 function best(ms,lvl,cap,f){ // ms: النقلات من بداية الدور أو من الوضع f
   from(f);const u=[];for(const m of ms){u.push(uci(m));mk(m)}
   const L=legal();if(L.length<2)return L[0]||0;
-  if(lvl>1&&!f){const c=BOOK.filter(l=>l.length>u.length&&u.every((x,i)=>l[i]===x)).map(l=>l[u.length]);if(c.length){const w=c[Math.random()*c.length|0],m=L.find(x=>uci(x)===w);if(m)return m}}
-  const o=LV[lvl];nodes=0;stop=false;kl.fill(0);hi.fill(0);
+  if(lvl>1&&lvl<5&&!f){const c=BOOK.filter(l=>l.length>u.length&&u.every((x,i)=>l[i]===x)).map(l=>l[u.length]);if(c.length){const w=c[Math.random()*c.length|0],m=L.find(x=>uci(x)===w);if(m)return m}}
+  const o=LV[lvl];if(o.r&&Math.random()<o.r)return L[Math.random()*L.length|0]; // أول مرة: نقلة عشوائية كل شوية
+  nodes=0;stop=false;kl.fill(0);hi.fill(0);
   if(!o.ms){dl=now()+3000;let bm=L[0],bs=-1e9;for(const m of L){mk(m);let s=-find(o.d-1,-MATE,MATE,1,false);un();if(stop)break;s+=Math.random()*(Math.random()<o.slip?520:o.n);if(s>bs){bs=s;bm=m}}return bm}
   dl=now()+Math.min(o.ms,cap||1e9);rb=0;let bm=L[0];
   for(let d=1;d<=o.d;d++){rb=0;const s=find(d,-MATE,MATE,0,true);if(rb)bm=rb;if(stop||Math.abs(s)>29000)break}
